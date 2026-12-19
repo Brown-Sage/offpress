@@ -325,7 +325,7 @@ const methods = [
   { name: "Cash on delivery", Icon: Banknote },
 ] as const;
 type Method = (typeof methods)[number]["name"];
-let lastMethod: Method = "UPI";
+const methodKey = "offpress.paymentMethod";
 
 const blankCard = { number: "", expiry: "", cvv: "", name: "", saved: false };
 type Card = typeof blankCard;
@@ -471,9 +471,12 @@ export default function Checkout({
 }: CheckoutProps) {
   const codAllowed = total < 5000;
   const [editing, setEditing] = useState<number | null>(null);
-  const [method, setMethod] = useState<Method>(() =>
-    !codAllowed && lastMethod === "Cash on delivery" ? "UPI" : lastMethod,
-  );
+  const [expanded, setExpanded] = useState(false);
+  const [method, setMethod] = useState<Method>(() => {
+    const last = localStorage.getItem(methodKey);
+    if (!codAllowed && last === "Cash on delivery") return "UPI";
+    return methods.find(({ name }) => name === last)?.name ?? "UPI";
+  });
   const [upi, setUpi] = useState("");
   const [app, setApp] = useState("");
   const [bank, setBank] = useState("");
@@ -526,7 +529,7 @@ export default function Checkout({
       if (decline) {
         setFailed(true);
       } else {
-        lastMethod = method;
+        localStorage.setItem(methodKey, method);
         onSuccess(label);
       }
     }, 1500);
@@ -565,6 +568,7 @@ export default function Checkout({
                     checked={method === name}
                     onChange={() => {
                       setMethod(name);
+                      localStorage.setItem(methodKey, name);
                       setFailed(false);
                       setCard(blankCard);
                       setUpi("");
@@ -674,7 +678,18 @@ export default function Checkout({
         </form>
       </fieldset>
       <aside className="co-aside" aria-label="Order summary">
-        <div className="co-summary">{summary}</div>
+        <button
+          className="co-toggle"
+          aria-expanded={expanded}
+          aria-controls="order-breakdown"
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "Hide" : "Show"} order summary
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+        <div id="order-breakdown" className="co-summary" tabIndex={0}>
+          {summary}
+        </div>
         <div className="co-pay" aria-live="polite">
           {editing !== null && (
             <small>Save or cancel the address to continue.</small>

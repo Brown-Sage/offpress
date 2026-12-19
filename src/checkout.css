@@ -24,7 +24,10 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  max-height: calc(100dvh - 40px);
+  max-height: calc(100dvh - 40px - var(--footer));
+}
+.checkout .co-toggle {
+  display: none;
 }
 .checkout .co-summary {
   overflow-y: auto;
@@ -288,22 +291,41 @@
     display: block;
   }
   .checkout .co-aside {
-    display: contents;
-  }
-  .checkout .co-summary {
-    margin-block: 20px;
-    overflow: visible;
-  }
-  .checkout .co-pay {
-    position: sticky;
-    bottom: 0;
+    top: auto;
+    bottom: var(--footer);
     z-index: 3;
+    gap: 8px;
     background: #faf9f5;
-    padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+    padding: 4px 0 10px;
     box-shadow: 0 -10px 14px -6px #faf9f5;
   }
-  .checkout :is(input, select, button) {
-    scroll-margin-bottom: 110px;
+  .checkout .co-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .co-toggle svg {
+    transform: rotate(-90deg);
+  }
+  .co-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  .co-toggle[aria-expanded="false"] + .co-summary {
+    display: none;
+  }
+  .checkout .co-main :is(input, select, button) {
+    scroll-margin-bottom: 150px;
+  }
+  .checkout:has(.co-toggle[aria-expanded="true"])
+    .co-main
+    :is(input, select, button) {
+    scroll-margin-bottom: 75dvh;
+  }
+  .checkout .co-summary {
+    max-height: 42dvh;
   }
 }
 @media (max-width: 560px) {

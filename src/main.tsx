@@ -113,6 +113,10 @@ function App() {
     const timer = setTimeout(() => notify(undefined), 4500);
     return () => clearTimeout(timer);
   }, [notice]);
+  function saveLikes(next: number[]) {
+    like(next);
+    localStorage.setItem("offpress.likes", JSON.stringify(next));
+  }
   function update(next: Bag) {
     const value = { ...next, code: bill(next).code };
     setBag(value);
@@ -180,8 +184,7 @@ function App() {
               const next = likes.includes(id)
                 ? likes.filter((n) => n !== id)
                 : [...likes, id];
-              like(next);
-              localStorage.setItem("offpress.likes", JSON.stringify(next));
+              saveLikes(next);
             }}
             add={(l) => {
               update({ ...bag, lines: merge(lines, l) });
@@ -238,6 +241,11 @@ function App() {
               <BagPage
                 b={b}
                 lines={lines}
+                move={(l) => {
+                  if (!likes.includes(l.id)) saveLikes([...likes, l.id]);
+                  update({ ...bag, lines: lines.filter((row) => row !== l) });
+                  notify({ text: `${item(l).name} moved to wishlist` });
+                }}
                 change={(l, next) => {
                   const rest = lines.filter((row) => row !== l);
                   update({
@@ -259,6 +267,13 @@ function App() {
           </>
         )}
       </main>
+      <footer>
+        Made with{" "}
+        <span role="img" aria-label="love">
+          ❤️
+        </span>{" "}
+        by Aryan
+      </footer>
       {notice && (
         <div className="toast row" role="status">
           {notice.text}

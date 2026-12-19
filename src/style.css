@@ -1,4 +1,5 @@
 :root {
+  --footer: calc(36px + env(safe-area-inset-bottom));
   --display: "Space Grotesk Variable", sans-serif;
   --line: #dadad2;
   --ink: #191915;
@@ -18,6 +19,52 @@ h2,
 h3,
 p {
   margin: 0;
+}
+html {
+  scroll-padding-bottom: var(--footer);
+}
+body {
+  padding-bottom: var(--footer);
+}
+footer {
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 0;
+  height: var(--footer);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #faf9f5;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 35px;
+}
+.bagline button.move,
+.copy-code button {
+  width: auto;
+  min-height: 36px;
+  font-size: 13px;
+  gap: 6px;
+  align-self: flex-start;
+}
+.ticket-actions {
+  flex-wrap: wrap;
+}
+.ticket-actions details[open] {
+  width: 100%;
+}
+.ticket-actions summary {
+  padding: 9px 0;
+}
+.copy-code {
+  font-size: 13px;
+  color: #205732;
+}
+.copy-code button {
+  margin-left: auto;
+}
+.ticket code {
+  user-select: all;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -367,7 +414,7 @@ nav.row {
 }
 .prices s {
   font-size: 14px;
-  color: #76736b;
+  color: #69665e;
 }
 .prices strong {
   font-size: 13px;
@@ -425,7 +472,7 @@ dialog::backdrop {
 }
 .toast {
   position: fixed;
-  bottom: 25px;
+  bottom: calc(var(--footer) + 14px);
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
@@ -797,6 +844,7 @@ dialog::backdrop {
   }
 }
 @media print {
+  footer,
   header,
   button,
   .success .btn {

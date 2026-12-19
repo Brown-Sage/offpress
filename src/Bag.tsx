@@ -4,6 +4,8 @@ import {
   BadgePercent,
   Check,
   ChevronRight,
+  Copy,
+  Heart,
   Minus,
   Plus,
   Trash2,
@@ -57,6 +59,7 @@ export function BagPage({
   b,
   lines,
   change,
+  move,
   coupons,
   removeCode,
   checkout,
@@ -64,6 +67,7 @@ export function BagPage({
   b: Bill;
   lines: Line[];
   change: (l: Line, next?: Line) => void;
+  move: (l: Line) => void;
   coupons: () => void;
   removeCode: () => void;
   checkout: () => void;
@@ -124,6 +128,13 @@ export function BagPage({
                   </div>
                   <b>{money(p.price * l.qty)}</b>
                 </div>
+                <button
+                  className="move row"
+                  aria-label={`Move to wishlist: ${p.name}, ${sizes[l.size]}`}
+                  onClick={() => move(l)}
+                >
+                  <Heart size={16} /> Move to wishlist
+                </button>
               </div>
             </div>
           );
@@ -150,6 +161,31 @@ export function BagPage({
     </div>
   );
 }
+function CopyCode({ code }: { code: string }) {
+  const [feedback, setFeedback] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setFeedback("Copied!");
+    } catch {
+      setFeedback("Select the code above to copy it manually.");
+    }
+  }
+  return (
+    <div className="copy-code">
+      <button
+        className="row"
+        aria-label={`Copy code ${code}`}
+        onClick={copy}
+        onBlur={() => setFeedback("")}
+      >
+        <Copy size={15} /> Copy code
+      </button>
+      <span role="status">{feedback}</span>
+    </div>
+  );
+}
+
 export function Coupons({
   b,
   apply,
@@ -241,11 +277,14 @@ export function Coupons({
                     })}
                   </p>
                   {o.reason && <b>{o.reason}</b>}
-                  <details>
-                    <summary>Terms</summary>One code per order. Minimum spend
-                    excludes shipping. Valid through 11:59 pm IST on the expiry
-                    date.
-                  </details>
+                  <div className="spread ticket-actions">
+                    <details>
+                      <summary>Terms</summary>One code per order. Minimum spend
+                      excludes shipping. Valid through 11:59 pm IST on the
+                      expiry date.
+                    </details>
+                    <CopyCode code={o.code} />
+                  </div>
                 </div>
               ))}
             </section>

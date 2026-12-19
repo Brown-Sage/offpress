@@ -1,6 +1,6 @@
 # Offpress
 
-[Open the shop](https://brown-sage.github.io/offpress/) · [Watch the 63-second walkthrough](https://raw.githubusercontent.com/Brown-Sage/offpress/main/media/walkthrough.mp4) · [Screenshots](media/)
+[Open the shop](https://brown-sage.github.io/offpress/) · [Watch the walkthrough](https://raw.githubusercontent.com/Brown-Sage/offpress/main/media/walkthrough.mp4) · [Screenshots](media/)
 
 A responsive print shop for the Quickeee engineering assignment. All twelve posters, the flower mascot and the wordmark are local artwork. No backend, analytics or payment gateway.
 
@@ -31,7 +31,9 @@ React handles the interactive controls, TypeScript defines the data shared betwe
 
 **Try it:** add Good Type at 12 × 15 in and Jardin Bleu at 8 × 10 in. The subtotal is ₹1,698. STUDIO15 saves ₹255, leaving ₹1,443 on the bag, pay button and receipt.
 
-**Trade-offs.** The bag, coupon and wishlist live in local storage. The last receipt stays in session storage. Address edits and payment fields are temporary; card details are never persisted or sent. Confirmation clears purchased items immediately so reloading or going back cannot pay for the same bag again. A real store would need server-side price checks, stock reservations and a hosted payment form. With more time I’d test the flow with screen-reader users, add a room-scale print preview and automate the browser journey in CI.
+**Checkout on a phone.** Expand the order summary directly above the payment button to check the breakdown without leaving the form. The bag supports moving a print to the wishlist, and coupon codes can be copied even before they unlock.
+
+**Trade-offs.** The bag, coupon, wishlist and preferred payment method live in local storage. Only the method name is remembered, never payment credentials. The last receipt stays in session storage. Address edits and payment fields are temporary. Confirmation clears purchased items immediately so reloading or going back cannot pay for the same bag again. A real store would need server-side price checks, stock reservations and a hosted payment form. With more time I’d test the flow with screen-reader users, add a room-scale print preview and automate the browser journey in CI.
 
 ## Screens
 
