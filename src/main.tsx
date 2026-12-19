@@ -1,0 +1,272 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag } from "lucide-react";
+import "@fontsource-variable/dm-sans/latin.css";
+import "@fontsource-variable/space-grotesk/latin.css";
+import "./style.css";
+import { bill, item, merge, money, sizes, type Bag } from "./shop";
+import Catalog, { Print } from "./Catalog";
+import { BagPage, Coupons, Summary } from "./Bag";
+import Checkout from "./Checkout";
+
+const empty: Bag = { lines: [], code: "" };
+type Order = {
+  id: string;
+  time: number;
+  method: string;
+  total: number;
+  lines: Bag["lines"];
+};
+function Success({ order, home }: { order: Order; home: () => void }) {
+  const due = new Date(order.time);
+  due.setDate(due.getDate() + 5);
+  const cod = order.method === "Cash on delivery";
+  return (
+    <div className="success stack">
+      <div className="tick">
+        <Check size={38} />
+      </div>
+      <h1>Order confirmed!</h1>
+      <p>
+        Estimated delivery by{" "}
+        <b>{due.toLocaleDateString("en-IN", { dateStyle: "long" })}</b>
+      </p>
+      <div className="panel stack">
+        <div className="spread">
+          <b>{order.id}</b>
+          <p>
+            {new Date(order.time).toLocaleString("en-IN", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </p>
+        </div>
+        {order.lines.map((l) => (
+          <div className="row" key={`${l.id}-${l.size}`}>
+            <Print p={item(l)} />
+            <div>
+              <b>{item(l).name}</b>
+              <p>
+                {sizes[l.size]} · Qty {l.qty}
+              </p>
+            </div>
+            <b className="end">{money(item(l).price * l.qty)}</b>
+          </div>
+        ))}
+        <div className="spread total">
+          {cod ? "Due on delivery" : "Amount paid"}
+          <span>{money(order.total)}</span>
+        </div>
+        <div className="spread">
+          Payment method<b>{order.method}</b>
+        </div>
+      </div>
+      <button className="btn" onClick={home}>
+        Continue shopping <ArrowRight size={18} />
+      </button>
+      <button onClick={() => window.print()}>Print or save receipt</button>
+    </div>
+  );
+}
+const pages = ["shop", "wishlist", "bag", "coupons", "checkout", "success"];
+function route() {
+  const page = location.hash.slice(1);
+  return pages.includes(page) ? page : "shop";
+}
+function App() {
+  const [page, setPage] = useState(route),
+    [busy, setBusy] = useState(false);
+  const [bag, setBag] = useState<Bag>(
+    () => JSON.parse(localStorage.getItem("offpress.bag") || "null") ?? empty,
+  );
+  const [likes, like] = useState<number[]>(() =>
+    JSON.parse(localStorage.getItem("offpress.likes") || "[]"),
+  );
+  const [order, confirm] = useState<Order | null>(() =>
+    JSON.parse(sessionStorage.getItem("offpress.order") || "null"),
+  );
+  const [notice, notify] = useState<{ text: string; undo?: Bag }>();
+  const b = bill(bag),
+    { lines } = bag;
+  function go(path: string) {
+    if (!busy) location.hash = path;
+  }
+  function home() {
+    go("shop");
+  }
+  useEffect(() => {
+    function navigate() {
+      if (busy) {
+        location.replace("#checkout");
+        return;
+      }
+      setPage(route());
+      notify(undefined);
+      window.scrollTo(0, 0);
+      document.querySelector("main")?.focus();
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, [busy]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => notify(undefined), 4500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  function update(next: Bag) {
+    const value = { ...next, code: bill(next).code };
+    setBag(value);
+    localStorage.setItem("offpress.bag", JSON.stringify(value));
+    notify(undefined);
+    if (next.code && !value.code)
+      notify({ text: `${next.code} no longer applies` });
+  }
+  function complete(method: string) {
+    const receipt = {
+      method,
+      time: Date.now(),
+      id: "OP-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
+      total: b.total,
+      lines,
+    };
+    confirm(receipt);
+    sessionStorage.setItem("offpress.order", JSON.stringify(receipt));
+    update(empty);
+    setBusy(false);
+    location.replace("#success");
+  }
+  const catalog = page === "shop" || page === "wishlist",
+    success = page === "success" && order;
+  const back = page === "coupons" || page === "checkout";
+  return (
+    <>
+      <header>
+        <div className="wrap spread">
+          <button disabled={busy} className="logo" onClick={home}>
+            <img src="./mark.svg" alt="" />
+            offpress<sup>®</sup>
+          </button>
+          <nav className="row">
+            <button
+              disabled={busy}
+              aria-label="Wishlist"
+              className="wishlist row"
+              onClick={() => go("wishlist")}
+            >
+              <Heart fill={likes.length ? "currentColor" : "none"} size={21} />
+              <span>Wishlist</span>
+            </button>
+            <button
+              disabled={busy}
+              className="btn bag"
+              onClick={() => go("bag")}
+            >
+              <ShoppingBag size={18} />
+              Bag <span aria-live="polite">{b.count}</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main className="wrap" tabIndex={-1}>
+        {catalog ? (
+          <Catalog
+            key={page}
+            saved={page === "wishlist"}
+            likes={likes}
+            toggle={(id) => {
+              const next = likes.includes(id)
+                ? likes.filter((n) => n !== id)
+                : [...likes, id];
+              like(next);
+              localStorage.setItem("offpress.likes", JSON.stringify(next));
+            }}
+            add={(l) => {
+              update({ ...bag, lines: merge(lines, l) });
+              notify({ text: `${item(l).name} added` });
+            }}
+            inBag={lines.map((l) => l.id)}
+            home={home}
+            viewBag={() => go("bag")}
+          />
+        ) : success ? (
+          <Success order={order} home={home} />
+        ) : !lines.length ? (
+          <div className="empty">
+            <ShoppingBag size={54} />
+            <h1>Your bag is empty</h1>
+            <p>Find something your walls will love.</p>
+            <button className="btn" onClick={home}>
+              Explore prints
+            </button>
+          </div>
+        ) : (
+          <>
+            <button
+              className="row back"
+              disabled={busy}
+              onClick={() => go(back ? "bag" : "shop")}
+            >
+              <ArrowLeft size={17} />{" "}
+              {back ? "Back to bag" : "Continue shopping"}
+            </button>
+            <h1>
+              {page === "checkout"
+                ? "Checkout"
+                : page === "coupons"
+                  ? "Coupons"
+                  : `Your bag (${b.count})`}
+            </h1>
+            {page === "checkout" ? (
+              <Checkout
+                total={b.total}
+                summary={<Summary b={b} lines={lines} />}
+                onSuccess={complete}
+                onBusy={setBusy}
+              />
+            ) : page === "coupons" ? (
+              <Coupons
+                b={b}
+                apply={(code) => {
+                  update({ lines, code });
+                  go("bag");
+                }}
+              />
+            ) : (
+              <BagPage
+                b={b}
+                lines={lines}
+                change={(l, next) => {
+                  const rest = lines.filter((row) => row !== l);
+                  update({
+                    ...bag,
+                    lines: !next
+                      ? rest
+                      : next.size === l.size
+                        ? lines.map((row) => (row === l ? next : row))
+                        : merge(rest, next),
+                  });
+                  if (!next)
+                    notify({ text: `${item(l).name} removed`, undo: bag });
+                }}
+                coupons={() => go("coupons")}
+                removeCode={() => update({ lines, code: "" })}
+                checkout={() => go("checkout")}
+              />
+            )}
+          </>
+        )}
+      </main>
+      {notice && (
+        <div className="toast row" role="status">
+          {notice.text}
+          {notice.undo ? (
+            <button onClick={() => update(notice.undo!)}>Undo</button>
+          ) : (
+            catalog && <button onClick={() => go("bag")}>View bag →</button>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
