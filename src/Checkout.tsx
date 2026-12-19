@@ -669,7 +669,7 @@ export default function Checkout({
                   name === "Cash on delivery" &&
                   codAllowed && (
                     <p className="co-details">
-                      Pay {money(total)} in cash when your prints arrive.
+                      Pay {money(total)} in cash when your order arrives.
                     </p>
                   )}
               </div>

@@ -1,14 +1,14 @@
 :root {
   --footer: calc(36px + env(safe-area-inset-bottom));
   --display: "Space Grotesk Variable", sans-serif;
-  --line: #dadad2;
-  --ink: #191915;
+  --line: #dedede;
+  --ink: #141414;
   --red: #c43416;
   font:
     16px "DM Sans Variable",
     sans-serif;
   color: var(--ink);
-  background: #faf9f5;
+  background: white;
 }
 * {
   box-sizing: border-box;
@@ -32,7 +32,7 @@ footer {
   inset: auto 0 0;
   height: var(--footer);
   padding-bottom: env(safe-area-inset-bottom);
-  background: #faf9f5;
+  background: white;
   border-top: 1px solid var(--line);
   text-align: center;
   font-size: 13px;
@@ -216,21 +216,23 @@ header {
   border-bottom: 1px solid var(--line);
 }
 header > .wrap {
-  height: 82px;
+  height: 76px;
+}
+.promo {
+  background: #111;
+  color: white;
+  text-align: center;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 .logo {
-  font-size: 37px;
-  font-weight: 750;
-  letter-spacing: -0.085em;
-  gap: 8px;
-}
-.logo img {
-  width: 36px;
-}
-.logo sup {
-  font: 700 13px Arial;
-  align-self: flex-start;
-  margin: 4px 0 0 -5px;
+  font:
+    34px/1 Anton,
+    sans-serif;
+  letter-spacing: -0.045em;
+  transform: skew(-9deg);
 }
 nav.row {
   gap: 30px;
@@ -243,7 +245,7 @@ nav.row {
   padding: 11px 17px;
 }
 .bag span {
-  background: #ffdb55;
+  background: white;
   color: #171712;
   border-radius: 99px;
   min-width: 22px;
@@ -252,45 +254,67 @@ nav.row {
   padding: 0 4px;
 }
 .hero {
-  background: #ffdc55;
+  background: #c70820;
+  color: white;
   position: relative;
-  border-radius: 22px;
-  height: clamp(215px, 19vw, 270px);
+  isolation: isolate;
   overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 3.45;
   display: flex;
   align-items: center;
-  padding-left: 5%;
+  padding-left: 6%;
 }
-.hero h1 {
-  font-size: clamp(70px, 8.6vw, 126px);
-  letter-spacing: -0.097em;
-  margin: 0 0 10px -0.05em;
-  line-height: 1;
-}
-.hero span {
-  color: #ef4726;
-}
-.hero p {
-  font-size: clamp(16px, 1.55vw, 22px);
-  color: inherit;
-  letter-spacing: -0.04em;
-  font-weight: 530;
+.hero.sky {
+  color: #141414;
 }
 .hero img {
   position: absolute;
-  height: 97%;
-  right: 2%;
-  top: 2%;
-  transition: transform 0.35s;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
 }
-.hero:hover img {
-  transform: rotate(3deg) translateY(-2%);
+.hero h1 {
+  font:
+    400 clamp(48px, 7.6vw, 112px)/1.12 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  margin: 12px 0 24px;
 }
-.doodle {
+.hero p {
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  font-size: 14px;
+  color: inherit;
+  text-transform: uppercase;
+}
+.hero .btn {
+  background: white;
+  color: #111;
+  gap: 18px;
+}
+.hero .btn:hover {
+  background: #eee;
+}
+.slides {
   position: absolute;
-  width: 10%;
-  left: 49%;
-  bottom: 19%;
+  right: 22px;
+  bottom: 20px;
+  gap: 8px;
+}
+.slides button {
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  color: white;
+  background: #0006;
+  border: 1px solid #fff9;
+}
+.slides button:hover {
+  background: #111;
 }
 .tools {
   display: flex;
@@ -336,7 +360,7 @@ nav.row {
   padding: 0;
   background: none;
   border: 0;
-  width: 135px;
+  width: 310px;
   font-weight: 480;
 }
 .sorting {
@@ -354,27 +378,24 @@ nav.row {
   gap: 38px 22px;
 }
 .preview,
-.wall {
+.photo {
   display: block;
   width: 100%;
 }
-.wall {
+.photo {
   position: relative;
-  aspect-ratio: 0.91;
-  border-radius: 16px;
+  aspect-ratio: 1;
+  border-radius: 10px;
   overflow: hidden;
-  display: grid;
-  place-items: center;
-  background-image: linear-gradient(130deg, #fff3, transparent 57%, #0001);
+  background: #f5f5f5;
 }
-.wall img {
-  display: block;
-  width: 69%;
-  aspect-ratio: 4/5;
-  box-shadow:
-    1px 2px 3px #341f182e,
-    4px 9px 14px #301d1533;
-  transition: transform 0.32s;
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s;
 }
 .image {
   position: relative;
@@ -442,7 +463,10 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
 }
-.picker .wall {
+.picker img {
+  object-fit: contain;
+}
+.picker .photo {
   height: 100%;
   aspect-ratio: auto;
   border-radius: 0;
@@ -457,16 +481,28 @@ dialog::backdrop {
   font-size: 32px;
   margin: 5px 0;
 }
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.options .prices {
+  margin-top: 12px;
+}
 .choice {
-  padding: 13px 15px;
+  padding: 12px 0;
+  justify-content: center;
+  font-size: 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
+}
+.choice:hover {
+  border-color: var(--ink);
 }
 .choice[aria-pressed="true"] {
-  background: #fff4c9;
-  border-color: currentColor;
+  background: var(--ink);
+  color: white;
 }
-.choice b,
 .end {
   margin-left: auto;
 }
@@ -484,7 +520,7 @@ dialog::backdrop {
   z-index: 3;
 }
 .toast button {
-  color: #ffdc55;
+  color: #f0f0f0;
 }
 .empty,
 .success {
@@ -529,8 +565,8 @@ dialog::backdrop {
   font-size: 14px;
   font-weight: 650;
 }
-.summary .wall,
-.success .wall {
+.summary .photo,
+.success .photo {
   width: 52px;
   border-radius: 6px;
 }
@@ -540,7 +576,7 @@ dialog::backdrop {
 .bagline > .stack {
   flex: 1;
 }
-.bagline .wall {
+.bagline .photo {
   width: 145px;
 }
 .bagline select {
@@ -588,7 +624,7 @@ dialog::backdrop {
   margin: 0;
 }
 .tick {
-  background: #ffdc55;
+  background: #f0f0f0;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -607,9 +643,6 @@ dialog::backdrop {
   .wrap {
     width: 93%;
   }
-  .hero img {
-    right: -2%;
-  }
   .tools {
     flex-wrap: wrap;
   }
@@ -619,19 +652,20 @@ dialog::backdrop {
   .grid {
     gap: 30px 16px;
   }
-  .search input {
-    width: 110px;
-  }
   .info h2 {
     font-size: 20px;
   }
 }
 @media (max-width: 950px) {
-  .hero img {
-    height: auto;
-    width: 47%;
-    top: 50%;
-    translate: 0 -50%;
+  .hero h1 {
+    margin: 6px 0 14px;
+  }
+  .hero p {
+    font-size: 12px;
+  }
+  .hero .btn {
+    padding: 11px 18px;
+    font-size: 14px;
   }
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -647,10 +681,11 @@ dialog::backdrop {
   }
   .controls {
     width: 100%;
+    justify-content: space-between;
+    gap: 5px;
   }
-  .search,
   .search input {
-    flex: 1;
+    width: 235px;
   }
   .filters {
     overflow: auto;
@@ -658,30 +693,28 @@ dialog::backdrop {
     padding: 4px;
     margin: -4px;
   }
-  .doodle {
-    display: none;
-  }
 }
 @media (max-width: 700px) {
   .wrap {
     width: 92%;
   }
   header > .wrap {
-    height: 66px;
+    height: auto;
+    flex-wrap: wrap;
+    padding: 14px 0;
+  }
+  header .search {
+    order: 3;
+    width: 100%;
+  }
+  .search input {
+    flex: 1;
   }
   main {
-    padding-top: 16px;
+    padding-top: 14px;
   }
   .logo {
     font-size: 28px;
-    gap: 5px;
-  }
-  .logo img {
-    width: 28px;
-  }
-  .logo sup {
-    font-size: 10px;
-    margin-left: -3px;
   }
   .wishlist span {
     display: none;
@@ -694,22 +727,41 @@ dialog::backdrop {
     gap: 6px;
   }
   .hero {
-    height: 154px;
-    border-radius: 16px;
-    padding-left: 4%;
-  }
-  .hero h1 {
-    font-size: 9vw;
-    margin-bottom: 7px;
-  }
-  .hero p {
-    font-size: 14px;
-    max-width: 165px;
-    line-height: 1.3;
+    aspect-ratio: 1.95;
+    padding-left: 5%;
   }
   .hero img {
-    width: 57%;
-    right: -8%;
+    object-position: 80% center;
+  }
+  .hero:not(.sky)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #0004, transparent 75%);
+  }
+  .hero h1 {
+    font-size: 9.5vw;
+    margin: 8px 0 14px;
+  }
+  .hero p {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    max-width: 135px;
+  }
+  .hero .btn {
+    padding: 10px 14px;
+    font-size: 12px;
+    gap: 8px;
+  }
+  .slides {
+    bottom: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+  .slides button {
+    height: 32px;
+    width: 32px;
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -720,8 +772,15 @@ dialog::backdrop {
     gap: 12px;
     margin: 16px 0;
   }
-  .filters {
-    order: 2;
+  .sorting {
+    min-width: 0;
+  }
+  .sorting span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sorting svg {
+    flex: none;
   }
   .filters button,
   .sorting,
@@ -764,17 +823,14 @@ dialog::backdrop {
   .prices strong {
     font-size: 11px;
   }
-  .wall {
+  .photo {
     border-radius: 11px;
   }
   .picker {
     display: block;
   }
-  .picker .wall {
+  .picker .photo {
     height: 185px;
-  }
-  .picker img {
-    width: 120px;
   }
   .options {
     padding: 20px;
@@ -789,7 +845,7 @@ dialog::backdrop {
     gap: 12px;
     padding: 12px;
   }
-  .bagline .wall {
+  .bagline .photo {
     width: 29%;
   }
   .bagline h2 {

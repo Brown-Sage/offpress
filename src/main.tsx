@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Heart,
+  ShoppingBag,
+  Search,
+} from "lucide-react";
+import "@fontsource/anton/latin-400.css";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/space-grotesk/wght.css";
 import "./style.css";
 import { bill, item, merge, money, sizes, type Bag } from "./shop";
-import Catalog, { Print } from "./Catalog";
+import Catalog, { ProductPhoto } from "./Catalog";
 import { BagPage, Coupons, Summary } from "./Bag";
 import Checkout from "./Checkout";
 
@@ -43,7 +51,7 @@ function Success({ order, home }: { order: Order; home: () => void }) {
         </div>
         {order.lines.map((l) => (
           <div className="row" key={`${l.id}-${l.size}`}>
-            <Print p={item(l)} />
+            <ProductPhoto p={item(l)} />
             <div>
               <b>{item(l).name}</b>
               <p>
@@ -76,14 +84,16 @@ function route() {
 function App() {
   const [page, setPage] = useState(route),
     [busy, setBusy] = useState(false);
+  const [query, search] = useState("");
   const [bag, setBag] = useState<Bag>(
-    () => JSON.parse(localStorage.getItem("offpress.bag") || "null") ?? empty,
+    () =>
+      JSON.parse(localStorage.getItem("offpress.shoes.bag") || "null") ?? empty,
   );
   const [likes, like] = useState<number[]>(() =>
-    JSON.parse(localStorage.getItem("offpress.likes") || "[]"),
+    JSON.parse(localStorage.getItem("offpress.shoes.likes") || "[]"),
   );
   const [order, confirm] = useState<Order | null>(() =>
-    JSON.parse(sessionStorage.getItem("offpress.order") || "null"),
+    JSON.parse(sessionStorage.getItem("offpress.shoes.order") || "null"),
   );
   const [notice, notify] = useState<{ text: string; undo?: Bag }>();
   const b = bill(bag),
@@ -101,6 +111,7 @@ function App() {
         return;
       }
       setPage(route());
+      search("");
       notify(undefined);
       window.scrollTo(0, 0);
       document.querySelector("main")?.focus();
@@ -115,12 +126,12 @@ function App() {
   }, [notice]);
   function saveLikes(next: number[]) {
     like(next);
-    localStorage.setItem("offpress.likes", JSON.stringify(next));
+    localStorage.setItem("offpress.shoes.likes", JSON.stringify(next));
   }
   function update(next: Bag) {
     const value = { ...next, code: bill(next).code };
     setBag(value);
-    localStorage.setItem("offpress.bag", JSON.stringify(value));
+    localStorage.setItem("offpress.shoes.bag", JSON.stringify(value));
     notify(undefined);
     if (next.code && !value.code)
       notify({ text: `${next.code} no longer applies` });
@@ -134,7 +145,7 @@ function App() {
       lines,
     };
     confirm(receipt);
-    sessionStorage.setItem("offpress.order", JSON.stringify(receipt));
+    sessionStorage.setItem("offpress.shoes.order", JSON.stringify(receipt));
     update(empty);
     setBusy(false);
     history.replaceState(null, "", "#success");
@@ -148,11 +159,23 @@ function App() {
   return (
     <>
       <header>
+        <div className="promo">Free delivery on orders above ₹999</div>
         <div className="wrap spread">
           <button disabled={busy} className="logo" onClick={home}>
-            <img src="./mark.svg" alt="" />
-            offpress<sup>®</sup>
+            OFFPRESS
           </button>
+          {catalog && (
+            <label className="search">
+              <Search size={19} />
+              <input
+                type="search"
+                aria-label="Search sneakers"
+                placeholder="Search shoes or brands"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+          )}
           <nav className="row">
             <button
               disabled={busy}
@@ -178,6 +201,8 @@ function App() {
         {catalog ? (
           <Catalog
             key={page}
+            query={query}
+            search={search}
             saved={page === "wishlist"}
             likes={likes}
             toggle={(id) => {
@@ -200,9 +225,9 @@ function App() {
           <div className="empty">
             <ShoppingBag size={54} />
             <h1>Your bag is empty</h1>
-            <p>Find something your walls will love.</p>
+            <p>Find your next pair.</p>
             <button className="btn" onClick={home}>
-              Explore prints
+              Explore sneakers
             </button>
           </div>
         ) : (

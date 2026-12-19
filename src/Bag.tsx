@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { deal, item, money, offers, sizes, type Line, type Bill } from "./shop";
-import { Print } from "./Catalog";
+import { ProductPhoto } from "./Catalog";
 
 export function Summary({ b, lines }: { b: Bill; lines?: Line[] }) {
   return (
@@ -21,7 +21,7 @@ export function Summary({ b, lines }: { b: Bill; lines?: Line[] }) {
       <h2>Order summary</h2>
       {lines?.map((l) => (
         <div className="row" key={`${l.id}-${l.size}`}>
-          <Print p={item(l)} />
+          <ProductPhoto p={item(l)} />
           <div>
             <b>{item(l).name}</b>
             <p>
@@ -34,7 +34,7 @@ export function Summary({ b, lines }: { b: Bill; lines?: Line[] }) {
         Total MRP ({b.count})<span>{money(b.mrp)}</span>
       </div>
       <div className="spread">
-        Print discount<span>−{money(b.discount)}</span>
+        Product discount<span>−{money(b.discount)}</span>
       </div>
       <div className="spread">
         Coupon discount {b.code && `· ${b.code}`}
@@ -85,7 +85,7 @@ export function BagPage({
           const p = item(l);
           return (
             <div className="panel row bagline" key={`${l.id}-${l.size}`}>
-              <Print p={p} />
+              <ProductPhoto p={p} />
               <div className="stack tight">
                 <div className="spread">
                   <h2>{p.name}</h2>
@@ -96,6 +96,9 @@ export function BagPage({
                     <Trash2 size={19} />
                   </button>
                 </div>
+                <p>
+                  {p.brand} · {p.colour}
+                </p>
                 <select
                   value={l.size}
                   aria-label={`${p.name} size`}
@@ -265,7 +268,7 @@ export function Coupons({
                   <h3>{o.title}</h3>
                   <p>
                     {o.percent ? `Save up to ${money(o.cap)}` : "Flat discount"}{" "}
-                    on prints worth {money(o.min)} or more.
+                    on orders worth {money(o.min)} or more.
                   </p>
                   <p>
                     Expires{" "}

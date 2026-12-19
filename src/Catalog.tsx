@@ -1,21 +1,68 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownUp,
+  ArrowRight,
+  ArrowLeft,
   Check,
   ChevronDown,
   Heart,
   Plus,
-  Search,
   ShoppingBag,
   X,
 } from "lucide-react";
-import { item, money, products, sizes, type Product, type Line } from "./shop";
+import { money, products, sizes, type Product, type Line } from "./shop";
 
-export function Print({ p }: { p: Product }) {
+export function ProductPhoto({ p }: { p: Product }) {
   return (
-    <div className="wall" style={{ backgroundColor: p.wall }}>
-      <img src={`./art/${p.id}.svg`} alt={`${p.name} art print`} />
+    <div className="photo">
+      <img
+        src={`./shoes/${p.photo}.webp`}
+        alt={`${p.brand} ${p.name} in ${p.colour}`}
+      />
     </div>
+  );
+}
+const campaigns = [
+  { photo: 1, title: "Run in red" },
+  { photo: 25, title: "Court icons" },
+  { photo: 19, title: "High tops" },
+];
+function Campaign({ pick }: { pick: (p: Product) => void }) {
+  const [slide, setSlide] = useState(0);
+  const { photo, title } = campaigns[slide];
+  const p = products.find((product) => product.photo === photo)!;
+  return (
+    <section
+      className={`hero ${photo === 19 ? "sky" : ""}`}
+      aria-label="Featured sneakers"
+    >
+      <img src={`./shoes/feature-${photo}.webp`} alt="" />
+      <div aria-live="polite">
+        <p>
+          {p.brand} · {p.name}
+        </p>
+        <h1>{title}</h1>
+        <button className="btn" onClick={() => pick(p)}>
+          Shop now <ArrowRight size={17} />
+        </button>
+      </div>
+      <div className="slides row">
+        <button
+          aria-label="Previous feature"
+          onClick={() =>
+            setSlide((slide + campaigns.length - 1) % campaigns.length)
+          }
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <button
+          aria-label="Next feature"
+          onClick={() => setSlide((slide + 1) % campaigns.length)}
+        >
+          <ArrowRight size={18} />
+        </button>
+      </div>
+    </section>
   );
 }
 function Picker({
@@ -28,7 +75,7 @@ function Picker({
   add: (l: Line) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [size, setSize] = useState(0);
+  const [size, setSize] = useState(-1);
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -48,44 +95,48 @@ function Picker({
         <button className="round dismiss" aria-label="Close" onClick={close}>
           <X />
         </button>
-        <Print p={p} />
+        <ProductPhoto p={p} />
         <div className="options stack">
           <div>
             <small>{p.brand}</small>
             <h2 id="choose">{p.name}</h2>
-            <p>Unframed · 300 gsm matte paper</p>
+            <p>
+              {p.colour} · {p.category}
+            </p>
+            <div className="prices">
+              <b>{money(p.price)}</b>
+              <s>{money(p.mrp)}</s>
+              <strong>{p.discount}% off</strong>
+            </div>
           </div>
           <div className="stack tight">
-            <b>Choose print size</b>
-            {sizes.map((s, i) => (
-              <button
-                className="spread choice"
-                aria-pressed={i === size}
-                key={s}
-                onClick={() => setSize(i)}
-              >
-                {s} {i === size && <Check size={16} />}
-                <b>{money(item({ ...line, size: i }).price)}</b>
-              </button>
-            ))}
+            <b>Select size</b>
+            <div className="size-grid">
+              {sizes.map((s, i) => (
+                <button
+                  className="spread choice"
+                  aria-pressed={i === size}
+                  key={s}
+                  onClick={() => setSize(i)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
-          <button className="btn" onClick={() => add(line)}>
-            <ShoppingBag size={18} /> Add to bag · {money(item(line).price)}
+          <button className="btn" disabled={size < 0} onClick={() => add(line)}>
+            <ShoppingBag size={18} /> Add to bag · {money(p.price)}
           </button>
         </div>
       </div>
     </dialog>
   );
 }
-const categories = [
-  "All prints",
-  "Illustration",
-  "Typography",
-  "Nature",
-  "Abstract",
-];
+const categories = ["All shoes", ...new Set(products.map((p) => p.category))];
 export default function Catalog({
   saved,
+  query,
+  search,
   likes,
   toggle,
   add,
@@ -94,6 +145,8 @@ export default function Catalog({
   inBag,
 }: {
   saved: boolean;
+  query: string;
+  search: (value: string) => void;
   likes: number[];
   toggle: (id: number) => void;
   add: (l: Line) => void;
@@ -101,15 +154,15 @@ export default function Catalog({
   viewBag: () => void;
   inBag: number[];
 }) {
-  const [query, search] = useState(""),
-    [category, filter] = useState(categories[0]),
+  const [category, filter] = useState(categories[0]),
+    [brand, setBrand] = useState("All brands"),
     [sort, order] = useState("Featured");
   const [picked, pick] = useState<Product>(),
     [loading, load] = useState(true);
   useEffect(() => {
     const previews = products.slice(0, 4).map((p) => {
       const img = new Image();
-      img.src = `./art/${p.id}.svg`;
+      img.src = `./shoes/${p.photo}.webp`;
       return img.decode();
     });
     Promise.allSettled(previews).then(() => load(false));
@@ -118,7 +171,8 @@ export default function Catalog({
     (p) =>
       (!saved || likes.includes(p.id)) &&
       (category === categories[0] || category === p.category) &&
-      `${p.name} ${p.brand} ${p.category}`
+      (brand === "All brands" || brand === p.brand) &&
+      `${p.name} ${p.brand} ${p.category} ${p.colour}`
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
@@ -132,30 +186,7 @@ export default function Catalog({
     );
   return (
     <>
-      {saved ? (
-        <h1>Wishlist</h1>
-      ) : (
-        <section className="hero">
-          <div>
-            <h1>
-              Wall candy<span>.</span>
-            </h1>
-            <p>Original art prints for not-so-boring walls.</p>
-          </div>
-          <img src="./bloom.svg" alt="" />
-          <svg
-            className="doodle"
-            viewBox="0 0 130 70"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M5 45C45 72 91 5 61 9C37 12 60 78 123 33M100 31L123 33L115 54" />
-          </svg>
-        </section>
-      )}
+      {saved ? <h1>Wishlist</h1> : !query && <Campaign pick={pick} />}
       <div className="tools">
         <div className="filters">
           {categories.map((c) => (
@@ -169,15 +200,20 @@ export default function Catalog({
           ))}
         </div>
         <div className="controls">
-          <label className="search">
-            <Search size={18} />
-            <input
-              type="search"
-              aria-label="Search prints"
-              placeholder="Search prints"
-              value={query}
-              onChange={(e) => search(e.target.value)}
-            />
+          <label className="sorting">
+            {brand}
+            <ChevronDown size={16} />
+            <select
+              aria-label="Brand"
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+            >
+              {["All brands", ...new Set(products.map((p) => p.brand))].map(
+                (name) => (
+                  <option key={name}>{name}</option>
+                ),
+              )}
+            </select>
           </label>
           <label className="sorting">
             <ArrowDownUp size={17} />
@@ -201,9 +237,9 @@ export default function Catalog({
         </div>
       </div>
       {loading ? (
-        <div className="grid" aria-label="Loading prints">
+        <div className="grid" aria-label="Loading sneakers">
           {products.slice(0, 4).map((p) => (
-            <div className="wall loading" key={p.id} />
+            <div className="photo loading" key={p.id} />
           ))}
         </div>
       ) : list.length ? (
@@ -215,7 +251,7 @@ export default function Catalog({
               <article key={p.id}>
                 <div className="image">
                   <button className="preview" onClick={() => pick(p)}>
-                    <Print p={p} />
+                    <ProductPhoto p={p} />
                   </button>
                   <button
                     aria-label={`Save ${p.name}`}
@@ -255,22 +291,23 @@ export default function Catalog({
           <h2>
             {saved && !likes.length
               ? "No favourites yet"
-              : "No matching prints"}
+              : "No matching sneakers"}
           </h2>
           <p>
             {saved && !likes.length
-              ? "Tap the heart on a print to save it here."
+              ? "Tap the heart on a pair to save it here."
               : "Try a different search or category."}
           </p>
           <button
             className="btn"
             onClick={() => {
               filter(categories[0]);
+              setBrand("All brands");
               search("");
               if (saved) home();
             }}
           >
-            Explore all prints
+            Explore all sneakers
           </button>
         </div>
       )}
