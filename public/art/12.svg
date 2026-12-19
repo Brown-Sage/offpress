@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750">
+  <title>Orbit</title>
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".47" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <pattern id="paper" width="120" height="125" patternUnits="userSpaceOnUse"><rect width="120" height="125" filter="url(#grain)"/></pattern>
+    <clipPath id="sun"><circle r="186"/></clipPath>
+    <clipPath id="front"><path d="M-400 0H400V180H-400Z"/></clipPath>
+    <g id="orbit" stroke-width="3" fill="none">
+      <ellipse rx="248" ry="54" stroke="#e8b66b"/><ellipse rx="261" ry="61" stroke="#f8d5a4"/>
+      <ellipse rx="284" ry="72" stroke="#ee7346" stroke-width="12"/>
+      <ellipse rx="298" ry="80" stroke="#ffdaa5"/><ellipse rx="334" ry="93" stroke="#ffdaa5"/>
+    </g>
+    <path id="star" d="M0-28L3-4L19 0L3 3L0 28L-3 3L-19 0L-3-4Z"/>
+  </defs>
+  <path fill="#123338" d="M0 0H600V750H0z"/>
+  <circle cx="302" cy="378" r="405" stroke="#c59158" stroke-width="2" fill="none"/>
+  <circle cx="302" cy="378" r="372" stroke="#c59158" stroke-width="1.5" fill="none"/>
+  <circle cx="302" cy="378" r="251" stroke="#c59158" stroke-width="1.5" fill="none"/>
+  <circle cx="471" cy="46" r="17" fill="#f7c988"/>
+  <circle cx="178" cy="708" r="46" fill="#e67342"/>
+  <g transform="translate(300 375) rotate(-40)">
+    <use href="#orbit"/>
+    <g clip-path="url(#sun)">
+      <circle r="186" fill="#fbc47e"/>
+      <path fill="#f58e45" d="M-200-125H200V-116H-200ZM-200-107H200V-90H-200ZM-200-80H200V-53H-200ZM-200-45H200V200H-200Z"/>
+      <path fill="#eb5425" d="M-200-35H200V-22H-200ZM-200-11H200V19H-200ZM-200 26H200V200H-200Z"/>
+      <path fill="#a43621" d="M-200 40H200V63H-200ZM-200 78H200V200H-200Z"/>
+      <path fill="#552723" d="M-200 90H200V106H-200ZM-200 119H200V200H-200Z"/>
+    </g>
+    <use href="#orbit" clip-path="url(#front)"/>
+    <circle cx="-106" cy="88" r="31" fill="#f8da9c"/>
+  </g>
+  <g fill="#f8d5a4">
+    <use href="#star" transform="translate(143 138) scale(1.34)"/>
+    <use href="#star" transform="translate(386 631) scale(1.13)"/>
+    <use href="#star" transform="translate(519 492) scale(.83)"/>
+    <use href="#star" transform="translate(303 91) scale(.61)"/>
+    <use href="#star" transform="translate(66 237) scale(.61)"/>
+    <circle cx="222" cy="122" r="4"/><circle cx="247" cy="55" r="2"/><circle cx="71" cy="169" r="3"/>
+    <circle cx="42" cy="296" r="4"/><circle cx="117" cy="84" r="2"/><circle cx="79" cy="421" r="3"/>
+    <circle cx="501" cy="384" r="4"/><circle cx="517" cy="579" r="3"/><circle cx="423" cy="657" r="2"/>
+    <circle cx="558" cy="548" r="3"/><circle cx="316" cy="676" r="4"/><circle cx="276" cy="605" r="3"/>
+  </g>
+  <path fill="url(#paper)" opacity=".22" d="M0 0H600V750H0z"/>
+</svg>
