@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag } from "lucide-react";
-import "@fontsource-variable/dm-sans/latin.css";
-import "@fontsource-variable/space-grotesk/latin.css";
+import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource-variable/space-grotesk/wght.css";
 import "./style.css";
 import { bill, item, merge, money, sizes, type Bag } from "./shop";
 import Catalog, { Print } from "./Catalog";
@@ -133,7 +133,10 @@ function App() {
     sessionStorage.setItem("offpress.order", JSON.stringify(receipt));
     update(empty);
     setBusy(false);
-    location.replace("#success");
+    history.replaceState(null, "", "#success");
+    setPage("success");
+    window.scrollTo(0, 0);
+    document.querySelector("main")?.focus();
   }
   const catalog = page === "shop" || page === "wishlist",
     success = page === "success" && order;

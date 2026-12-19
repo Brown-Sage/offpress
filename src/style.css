@@ -267,6 +267,9 @@ nav.row {
   height: 44px;
   font-weight: 600;
 }
+.filters button {
+  flex: none;
+}
 .filters button[aria-pressed="true"] {
   background: var(--ink);
   color: white;
