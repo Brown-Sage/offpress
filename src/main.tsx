@@ -7,13 +7,14 @@ import {
   Heart,
   ShoppingBag,
   Search,
+  Truck,
 } from "lucide-react";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/space-grotesk/wght.css";
 import "./style.css";
 import { bill, item, merge, money, sizes, type Bag } from "./shop";
-import Catalog, { ProductPhoto } from "./Catalog";
+import Catalog, { collections, ProductPhoto } from "./Catalog";
 import { BagPage, Coupons, Summary } from "./Bag";
 import Checkout from "./Checkout";
 
@@ -39,7 +40,11 @@ function Success({ order, home }: { order: Order; home: () => void }) {
         Estimated delivery by{" "}
         <b>{due.toLocaleDateString("en-IN", { dateStyle: "long" })}</b>
       </p>
-      <div className="panel stack">
+      <div className="panel stack receipt">
+        <div className="spread receipt-head">
+          <span className="wordmark">OFFPRESS</span>
+          <span>Order receipt</span>
+        </div>
         <div className="spread">
           <b>{order.id}</b>
           <p>
@@ -68,6 +73,9 @@ function Success({ order, home }: { order: Order; home: () => void }) {
         <div className="spread">
           Payment method<b>{order.method}</b>
         </div>
+        <div className="receipt-end" aria-hidden="true">
+          {order.id}
+        </div>
       </div>
       <button className="btn" onClick={home}>
         Continue shopping <ArrowRight size={18} />
@@ -85,6 +93,7 @@ function App() {
   const [page, setPage] = useState(route),
     [busy, setBusy] = useState(false);
   const [query, search] = useState("");
+  const [collection, setCollection] = useState(collections[0]);
   const [bag, setBag] = useState<Bag>(
     () =>
       JSON.parse(localStorage.getItem("offpress.shoes.bag") || "null") ?? empty,
@@ -102,7 +111,10 @@ function App() {
     if (!busy) location.hash = path;
   }
   function home() {
+    setCollection(collections[0]);
+    search("");
     go("shop");
+    window.scrollTo(0, 0);
   }
   useEffect(() => {
     function navigate() {
@@ -159,11 +171,29 @@ function App() {
   return (
     <>
       <header>
-        <div className="promo">Free delivery on orders above ₹999</div>
+        <div className="promo">
+          <Truck size={15} /> Free delivery on orders above ₹999
+        </div>
         <div className="wrap spread">
-          <button disabled={busy} className="logo" onClick={home}>
-            OFFPRESS
+          <button disabled={busy} className="logo wordmark" onClick={home}>
+            OFFPRESS<sup>®</sup>
           </button>
+          {page === "shop" && (
+            <nav className="collections" aria-label="Collections">
+              {collections.map((group) => (
+                <button
+                  key={group.name}
+                  aria-pressed={group === collection}
+                  onClick={() => {
+                    setCollection(group);
+                    search("");
+                  }}
+                >
+                  {group.name}
+                </button>
+              ))}
+            </nav>
+          )}
           {catalog && (
             <label className="search">
               <Search size={19} />
@@ -176,15 +206,17 @@ function App() {
               />
             </label>
           )}
-          <nav className="row">
+          <nav className="row actions" aria-label="Shopping">
             <button
               disabled={busy}
-              aria-label="Wishlist"
               className="wishlist row"
               onClick={() => go("wishlist")}
             >
+              <span className="sr-only">Wishlist</span>
               <Heart fill={likes.length ? "currentColor" : "none"} size={21} />
-              <span>Wishlist</span>
+              {likes.length > 0 && (
+                <span key={likes.length}>{likes.length}</span>
+              )}
             </button>
             <button
               disabled={busy}
@@ -192,15 +224,19 @@ function App() {
               onClick={() => go("bag")}
             >
               <ShoppingBag size={18} />
-              Bag <span aria-live="polite">{b.count}</span>
+              Bag{" "}
+              <span aria-live="polite">
+                <b key={b.count}>{b.count}</b>
+              </span>
             </button>
           </nav>
         </div>
       </header>
-      <main className="wrap" tabIndex={-1}>
+      <main className={`wrap ${catalog ? "catalog" : ""}`} tabIndex={-1}>
         {catalog ? (
           <Catalog
-            key={page}
+            key={page + collection.name}
+            collection={page === "wishlist" ? collections[0] : collection}
             query={query}
             search={search}
             saved={page === "wishlist"}
@@ -213,7 +249,7 @@ function App() {
             }}
             add={(l) => {
               update({ ...bag, lines: merge(lines, l) });
-              notify({ text: `${item(l).name} added` });
+              notify({ text: `${item(l).name} · ${sizes[l.size]} added` });
             }}
             inBag={lines.map((l) => l.id)}
             home={home}

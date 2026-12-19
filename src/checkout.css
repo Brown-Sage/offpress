@@ -31,7 +31,7 @@
 }
 .checkout .co-summary {
   overflow-y: auto;
-  border-radius: 18px;
+  padding-bottom: 10px;
 }
 .checkout .co-pay {
   text-align: center;
@@ -163,9 +163,9 @@
   border-color: #8d8c87;
 }
 .checkout .co-choices label:has(:checked) {
-  border-color: #191915;
-  background: #191915;
-  color: white;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--lime);
 }
 .checkout .co-choices label:has(:focus-visible) {
   outline: 3px solid #ed492c;
@@ -179,11 +179,11 @@
   align-items: start;
   gap: 8px;
   padding: 12px 14px;
-  background: #fff1e9;
+  background: #f2f3ed;
   border-radius: 10px;
   font-size: 14px;
   line-height: 1.45;
-  color: #793417;
+  color: #3d4236;
 }
 .checkout .co-note svg {
   flex-shrink: 0;
@@ -295,9 +295,9 @@
     bottom: var(--footer);
     z-index: 3;
     gap: 8px;
-    background: #faf9f5;
+    background: var(--paper);
     padding: 4px 0 10px;
-    box-shadow: 0 -10px 14px -6px #faf9f5;
+    box-shadow: 0 -10px 14px -6px var(--paper);
   }
   .checkout .co-toggle {
     display: flex;

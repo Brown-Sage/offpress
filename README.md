@@ -25,7 +25,7 @@ Use fictional data only. `fail@upi` simulates a decline. Retry with a UPI app or
 
 ## Design and trade-offs
 
-The campaign links directly to the featured shoe’s size picker. Product photography and condensed headlines give the catalogue the feel of a sneaker store; the payment screen keeps the layout quiet and the total visible. Anton, Space Grotesk and DM Sans are self-hosted through Fontsource. Icons are from Lucide.
+The campaign pairs cutout sneaker photography with oversized, slanted type and a lime accent. Choose a UK size on a desktop product card for quick add, or open the size picker on any device. The bag uses receipt-style totals, coupons have perforated edges and the payment screen keeps the layout quiet and the total visible. Motion respects reduced-motion preferences. Anton, Space Grotesk and DM Sans are self-hosted through Fontsource. Icons are from Lucide.
 
 React handles interactions, TypeScript defines the shared shopping data, and Vite builds a static site. Twelve products fit comfortably in memory. Local WebP files avoid third-party image requests and keep the same shoe visible from catalogue to receipt.
 

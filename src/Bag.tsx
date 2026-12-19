@@ -17,8 +17,11 @@ import { ProductPhoto } from "./Catalog";
 
 export function Summary({ b, lines }: { b: Bill; lines?: Line[] }) {
   return (
-    <div className="panel stack summary">
-      <h2>Order summary</h2>
+    <div className="panel stack summary receipt">
+      <div className="receipt-head spread">
+        <h2>Order summary</h2>
+        <span>OP / {String(b.count).padStart(2, "0")}</span>
+      </div>
       {lines?.map((l) => (
         <div className="row" key={`${l.id}-${l.size}`}>
           <ProductPhoto p={item(l)} />
@@ -245,7 +248,10 @@ export function Coupons({
                 {available ? "Available" : "Unavailable"} ({group.length})
               </h2>
               {group.map((o) => (
-                <div className="panel ticket stack tight" key={o.code}>
+                <div
+                  className={`panel ticket stack tight ${available ? "" : "locked"}`}
+                  key={o.code}
+                >
                   <div className="spread">
                     <div className="row">
                       <code>{o.code}</code>
@@ -260,7 +266,7 @@ export function Coupons({
                             <Check size={16} /> Applied
                           </>
                         ) : (
-                          `Save ${money(o.saving)}`
+                          `Apply · ${money(o.saving)} off`
                         )}
                       </button>
                     )}

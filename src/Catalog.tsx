@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownUp,
   ArrowRight,
+  ArrowUpRight,
   ArrowLeft,
   Check,
   ChevronDown,
@@ -22,49 +23,70 @@ export function ProductPhoto({ p }: { p: Product }) {
     </div>
   );
 }
+const arrivals = new Set([1, 4, 5, 6, 9, 11]);
+export const collections = [
+  { name: "Shop all", includes: () => true },
+  { name: "New arrivals", includes: (p: Product) => arrivals.has(p.id) },
+  { name: "Under ₹5,000", includes: (p: Product) => p.price < 5000 },
+];
+
 const campaigns = [
-  { photo: 1, title: "Run in red" },
-  { photo: 25, title: "Court icons" },
-  { photo: 19, title: "High tops" },
+  { photo: 4, title: ["Full", "Throttle"], theme: "volt" },
+  { photo: 15, title: ["Off the", "Grid"], theme: "wine" },
+  { photo: 9, title: ["Air", "Time"], theme: "coral" },
 ];
 function Campaign({ pick }: { pick: (p: Product) => void }) {
   const [slide, setSlide] = useState(0);
-  const { photo, title } = campaigns[slide];
+  const { photo, title, theme } = campaigns[slide];
   const p = products.find((product) => product.photo === photo)!;
+  function step(offset: number) {
+    setSlide((i) => (i + offset + campaigns.length) % campaigns.length);
+  }
   return (
     <section
-      className={`hero ${photo === 19 ? "sky" : ""}`}
+      className={`hero ${theme}`}
       aria-label="Featured sneakers"
+      aria-roledescription="carousel"
     >
-      <img src={`./shoes/feature-${photo}.webp`} alt="" />
-      <div aria-live="polite">
-        <p>
-          {p.brand} · {p.name}
-        </p>
-        <h1>{title}</h1>
-        <button className="btn" onClick={() => pick(p)}>
-          Shop now <ArrowRight size={17} />
+      <div className="stage wrap">
+        <div className="feature" key={photo} aria-live="polite">
+          <div className="feature-copy">
+            <p className="eyebrow">
+              {p.brand} {p.category}
+            </p>
+            <h1>
+              {title[0]} <em>{title[1]}</em>
+            </h1>
+          </div>
+          <div className="hero-photo">
+            <ProductPhoto p={p} />
+          </div>
+          <div className="feature-name">
+            <strong>
+              {p.brand} {p.name}
+            </strong>
+            <span>{p.colour}</span>
+          </div>
+        </div>
+        <button className="btn shop-drop" onClick={() => pick(p)}>
+          Shop now <ArrowUpRight size={19} />
         </button>
-      </div>
-      <div className="slides row">
-        <button
-          aria-label="Previous feature"
-          onClick={() =>
-            setSlide((slide + campaigns.length - 1) % campaigns.length)
-          }
-        >
-          <ArrowLeft size={18} />
-        </button>
-        <button
-          aria-label="Next feature"
-          onClick={() => setSlide((slide + 1) % campaigns.length)}
-        >
-          <ArrowRight size={18} />
-        </button>
+        <div className="slides row">
+          <span className="counter">
+            0{slide + 1} <span>/ 0{campaigns.length}</span>
+          </span>
+          <button aria-label="Previous feature" onClick={() => step(-1)}>
+            <ArrowLeft size={19} />
+          </button>
+          <button aria-label="Next feature" onClick={() => step(1)}>
+            <ArrowRight size={19} />
+          </button>
+        </div>
       </div>
     </section>
   );
 }
+
 function Picker({
   p,
   close,
@@ -134,6 +156,7 @@ function Picker({
 }
 const categories = ["All shoes", ...new Set(products.map((p) => p.category))];
 export default function Catalog({
+  collection,
   saved,
   query,
   search,
@@ -144,6 +167,7 @@ export default function Catalog({
   viewBag,
   inBag,
 }: {
+  collection: (typeof collections)[number];
   saved: boolean;
   query: string;
   search: (value: string) => void;
@@ -170,6 +194,7 @@ export default function Catalog({
   const list = products.filter(
     (p) =>
       (!saved || likes.includes(p.id)) &&
+      collection.includes(p) &&
       (category === categories[0] || category === p.category) &&
       (brand === "All brands" || brand === p.brand) &&
       `${p.name} ${p.brand} ${p.category} ${p.colour}`
@@ -186,8 +211,19 @@ export default function Catalog({
     );
   return (
     <>
-      {saved ? <h1>Wishlist</h1> : !query && <Campaign pick={pick} />}
+      {saved ? (
+        <h1>Wishlist</h1>
+      ) : query ? (
+        <h1>Search results</h1>
+      ) : collection === collections[0] ? (
+        <Campaign pick={pick} />
+      ) : (
+        <h1>{collection.name}</h1>
+      )}
       <div className="tools">
+        <h2 className="lineup">
+          The lineup <sup aria-live="polite">({list.length})</sup>
+        </h2>
         <div className="filters">
           {categories.map((c) => (
             <button
@@ -201,7 +237,7 @@ export default function Catalog({
         </div>
         <div className="controls">
           <label className="sorting">
-            {brand}
+            <span>{brand}</span>
             <ChevronDown size={16} />
             <select
               aria-label="Brand"
@@ -244,12 +280,16 @@ export default function Catalog({
         </div>
       ) : list.length ? (
         <div className="grid">
-          {list.map((p) => {
+          {list.map((p, index) => {
             const liked = likes.includes(p.id),
               added = inBag.includes(p.id);
             return (
-              <article key={p.id}>
+              <article
+                key={p.id}
+                style={{ animationDelay: `${Math.min(index, 5) * 45}ms` }}
+              >
                 <div className="image">
+                  <span className="markdown">−{p.discount}%</span>
                   <button className="preview" onClick={() => pick(p)}>
                     <ProductPhoto p={p} />
                   </button>
@@ -261,6 +301,24 @@ export default function Catalog({
                   >
                     <Heart size={19} fill={liked ? "currentColor" : "none"} />
                   </button>
+                  <div
+                    className="quick"
+                    role="group"
+                    aria-label={`Quick add ${p.name}`}
+                  >
+                    <strong>Quick add · UK size</strong>
+                    <div>
+                      {sizes.map((size, i) => (
+                        <button
+                          key={size}
+                          aria-label={`Add ${p.name}, ${size}`}
+                          onClick={() => add({ id: p.id, size: i, qty: 1 })}
+                        >
+                          {size.slice(3)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
                 <div className="spread info">
                   <div>
@@ -280,7 +338,6 @@ export default function Catalog({
                 <div className="prices">
                   <b>{money(p.price)}</b>
                   <s>{money(p.mrp)}</s>
-                  <strong>{p.discount}% off</strong>
                 </div>
               </article>
             );
@@ -304,7 +361,7 @@ export default function Catalog({
               filter(categories[0]);
               setBrand("All brands");
               search("");
-              if (saved) home();
+              if (saved || collection !== collections[0]) home();
             }}
           >
             Explore all sneakers
